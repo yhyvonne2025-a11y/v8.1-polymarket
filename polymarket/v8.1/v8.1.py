@@ -202,7 +202,7 @@ _INSTANCE_LOCK = acquire_single_instance_lock("v8_1")
 CONFIG = {
     "entry_price": 0.30,
     "entry_size": 10,
-    "tp_price": 0.50,         # ✅ 改为 0.50
+    "tp_price": 0.55,         # ✅ 改为 0.55
     "sl_price": 0.30,
     "sl_trigger_price": 0.40, # ✅ 触发价 0.40
     "sl_trigger_count": 2,    # ✅ 两次触发
@@ -252,7 +252,7 @@ class Stats:
         total = self.scene1_count + self.scene2_count + self.scene3_count
         total_pnl = self.scene1_profit + self.scene2_profit - self.scene3_loss
         return f"""
-📊 V8.1 (TP=0.50, SL触发=2次<0.4)
+📊 V8.1 (TP=0.55, SL触发=2次<0.3)
 累计 {total} 场 | 总盈亏: ${total_pnl:.2f}
 🎯 止盈: {self.scene1_count} 次 | +${self.scene1_profit:.2f}
 💰 套利: {self.scene2_count} 次 | +${self.scene2_profit:.2f}
@@ -288,7 +288,7 @@ class NotificationFormatter:
 📦 成交数量: {size} shares{pnl_line}
 ⏰ 成交时间: {datetime.now().strftime('%H:%M:%S')}
 ━━━━━━━━━━━━━━━━━━━━
-下一步: 自动挂 TP @0.50 / 监控 SL 触发"""
+下一步: 自动挂 TP @0.55 / 监控 SL 触发"""
 
     @staticmethod
     def format_tp_filled(market_id: str, side: str, tp_price: float, profit: float, total_tp: int) -> str:
@@ -780,9 +780,9 @@ class Engine:
         now_ts = time.time()
         for pos in list(self.positions.values()):
             try:
-                if pos.state not in {PosState.SL_PLACED, PosState.CLOSED}:
+                if pos.state != PosState.CLOSED:
                     continue
-                if pos.state == PosState.CLOSED and pos.exit_reason not in {"SL", "TP"}:
+                if pos.exit_reason not in {"SL", "TP"}:
                     continue
                 last_cleanup_ts = getattr(pos, "last_cleanup_ts", 0.0) or 0.0
                 if now_ts - last_cleanup_ts < CONFIG["poll_price_interval"]:

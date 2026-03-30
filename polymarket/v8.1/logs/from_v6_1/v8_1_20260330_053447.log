@@ -1,0 +1,200 @@
+05:34:48 HTTP Request: POST https://clob.polymarket.com/auth/api-key "HTTP/2 400 Bad Request"
+05:34:49 HTTP Request: GET https://clob.polymarket.com/auth/derive-api-key "HTTP/2 200 OK"
+05:34:49 ✅ V8.1 CLOB 就绪
+05:34:49 📂 恢复持仓: 1766354... | YES:False NO:False | 状态:PENDING
+05:34:50 📂 恢复持仓: 1766359... | YES:False NO:False | 状态:PENDING
+05:34:51 📂 恢复持仓: 1766399... | YES:False NO:False | 状态:PENDING
+05:34:51 🤖 V8.1 启动
+05:34:51 策略: 0.3入场 → 0.65止盈 → 两次<0.35触发SL@0.3 → 撤掉未成交BUY
+05:34:51 📊 已恢复 3 个市场，3 个持仓
+05:34:52 🔌 WebSocket 连接成功
+05:34:54 📱 通知已记录 [info]: 🚀 【V8.1 启动】
+━━━━━━━━━━━━━━━━━━━━
+⏰ 启动时间: 2026-03-3...
+05:35:00 🎯 入场: 1766454... | TP=0.65, SL触发<0.35x2次
+05:35:00 📱 通知已记录 [info]: 🎯 【V8.1 入场】
+━━━━━━━━━━━━━━━━━━━━
+📊 市场: 1766454...
+...
+05:35:01 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=13862028301387128547102690338700489045324669128520006406454779683355020863382 "HTTP/2 200 OK"
+05:35:01 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=13862028301387128547102690338700489045324669128520006406454779683355020863382 "HTTP/2 200 OK"
+05:35:01 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=13862028301387128547102690338700489045324669128520006406454779683355020863382 "HTTP/2 200 OK"
+05:35:02 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:35:02 ✅ YES 买单已挂
+05:35:02 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=35547465389660325594752993388024791876728375629850047669614546071421165229892 "HTTP/2 200 OK"
+05:35:02 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=35547465389660325594752993388024791876728375629850047669614546071421165229892 "HTTP/2 200 OK"
+05:35:02 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=35547465389660325594752993388024791876728375629850047669614546071421165229892 "HTTP/2 200 OK"
+05:35:03 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:35:03 ✅ NO 买单已挂
+
+📊 V8.1 (TP=0.65, SL触发=2次<0.35)
+累计 0 场 | 总盈亏: $0.00
+🎯 止盈: 0 次 | +$0.00
+💰 套利: 0 次 | +$0.00
+🛑 止损: 0 次 | -$0.00
+05:39:53 📱 通知已记录 [info]: 📊 【V8.1 交易日报】
+━━━━━━━━━━━━━━━━━━━━
+📅 时间: 2026-03-3...
+05:40:05 🎯 入场: 1766465... | TP=0.65, SL触发<0.35x2次
+05:40:05 📱 通知已记录 [info]: 🎯 【V8.1 入场】
+━━━━━━━━━━━━━━━━━━━━
+📊 市场: 1766465...
+...
+05:40:06 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=8456295624127807943119470894124852370129541217852124217561913302556741205826 "HTTP/2 200 OK"
+05:40:06 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=8456295624127807943119470894124852370129541217852124217561913302556741205826 "HTTP/2 200 OK"
+05:40:06 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=8456295624127807943119470894124852370129541217852124217561913302556741205826 "HTTP/2 200 OK"
+05:40:06 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:40:06 ✅ YES 买单已挂
+05:40:07 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=8172460159348375568597153624492804742490621233715879836396826685013885633628 "HTTP/2 200 OK"
+05:40:07 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=8172460159348375568597153624492804742490621233715879836396826685013885633628 "HTTP/2 200 OK"
+05:40:07 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=8172460159348375568597153624492804742490621233715879836396826685013885633628 "HTTP/2 200 OK"
+05:40:07 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:40:07 ✅ NO 买单已挂
+05:41:12 💥 [YES] 买入成交
+05:41:12 📱 通知已记录 [info]: 💥 【V8.1 买入成交】
+━━━━━━━━━━━━━━━━━━━━
+📊 市场: 1766454.....
+05:41:12 🎯 [YES] 单边暴露，挂 TP @0.65
+05:41:12 📤 [YES] 尝试挂 TP @0.65 (attempt 1/5)
+05:41:13 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=13862028301387128547102690338700489045324669128520006406454779683355020863382 "HTTP/2 200 OK"
+05:41:13 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:41:13 ❌ [YES] TP 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 0, order amount: 10000000'}]
+05:41:13 ⏳ [YES] 等待2秒后重试...
+05:41:16 📤 [YES] 尝试挂 TP @0.65 (attempt 2/5)
+05:41:16 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:41:16 ❌ [YES] TP 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 0, order amount: 10000000'}]
+05:41:16 ⏳ [YES] 等待2秒后重试...
+05:41:18 📤 [YES] 尝试挂 TP @0.65 (attempt 3/5)
+05:41:19 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:41:19 ✅ [YES] 止盈已挂 @0.65
+05:41:19 🛡️ [YES] TP挂单成功，立即挂SL @0.3
+05:41:19 📤 [YES] 尝试挂 SL @0.3 (attempt 1/5)
+05:41:19 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:41:19 ❌ [YES] SL 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 10000000, sum of active orders: 10000000, sum of matched orders: 0, order amount: 10000000'}]
+05:41:19 ⏳ [YES] 等待2秒后重试...
+05:41:21 📤 [YES] 尝试挂 SL @0.3 (attempt 2/5)
+05:41:22 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:41:22 ❌ [YES] SL 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 10000000, sum of active orders: 10000000, sum of matched orders: 0, order amount: 10000000'}]
+05:41:22 ⏳ [YES] 等待2秒后重试...
+05:41:24 📤 [YES] 尝试挂 SL @0.3 (attempt 3/5)
+05:41:25 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:41:25 ❌ [YES] SL 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 10000000, sum of active orders: 10000000, sum of matched orders: 0, order amount: 10000000'}]
+05:41:25 ⏳ [YES] 等待2秒后重试...
+05:41:27 📤 [YES] 尝试挂 SL @0.3 (attempt 4/5)
+05:41:27 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:41:27 ❌ [YES] SL 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 10000000, sum of active orders: 10000000, sum of matched orders: 0, order amount: 10000000'}]
+05:41:27 ⏳ [YES] 等待2秒后重试...
+05:41:29 📤 [YES] 尝试挂 SL @0.3 (attempt 5/5)
+05:41:30 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:41:30 ❌ [YES] SL 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 10000000, sum of active orders: 10000000, sum of matched orders: 0, order amount: 10000000'}]
+05:41:30 🚨 [YES] SL 挂单5次全部失败！持仓无保护！
+05:41:30 📱 通知已记录 [warning]: 🚨 【V8.1 紧急警告】
+━━━━━━━━━━━━━━━━━━━━
+⚠️ SL挂单5次失败
+📊 市...
+05:41:30 ⚠️ [YES] SL挂单失败，仅TP保护
+05:43:50 💵 [YES] 卖出成交 | TP
+05:43:50 🎯 止盈完成! 利润: $3.50
+05:43:50 📱 通知已记录 [success]: 🎯 【V8.1 止盈完成】✅
+━━━━━━━━━━━━━━━━━━━━
+📊 市场: 1766454....
+
+📊 V8.1 (TP=0.65, SL触发=2次<0.35)
+累计 1 场 | 总盈亏: $3.50
+🎯 止盈: 1 次 | +$3.50
+💰 套利: 0 次 | +$0.00
+🛑 止损: 0 次 | -$0.00
+05:43:50 ⚡ [NO] TP/SL 成交，撤销 BUY 挂单
+05:43:51 HTTP Request: DELETE https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:43:51 ✅ [NO] BUY 挂单撤销成功 | attempt=1
+
+📊 V8.1 (TP=0.65, SL触发=2次<0.35)
+累计 1 场 | 总盈亏: $3.50
+🎯 止盈: 1 次 | +$3.50
+💰 套利: 0 次 | +$0.00
+🛑 止损: 0 次 | -$0.00
+05:44:56 📱 通知已记录 [info]: 📊 【V8.1 交易日报】
+━━━━━━━━━━━━━━━━━━━━
+📅 时间: 2026-03-3...
+05:45:02 🎯 入场: 1766474... | TP=0.65, SL触发<0.35x2次
+05:45:02 📱 通知已记录 [info]: 🎯 【V8.1 入场】
+━━━━━━━━━━━━━━━━━━━━
+📊 市场: 1766474...
+...
+05:45:03 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=41261848641247360317890362821551209187769314157860617923507483185001519156839 "HTTP/2 200 OK"
+05:45:03 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=41261848641247360317890362821551209187769314157860617923507483185001519156839 "HTTP/2 200 OK"
+05:45:03 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=41261848641247360317890362821551209187769314157860617923507483185001519156839 "HTTP/2 200 OK"
+05:45:03 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:45:03 ✅ YES 买单已挂
+05:45:04 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=49607915990885397152127402790144434917939564583663482225876060868577267388620 "HTTP/2 200 OK"
+05:45:04 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=49607915990885397152127402790144434917939564583663482225876060868577267388620 "HTTP/2 200 OK"
+05:45:04 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=49607915990885397152127402790144434917939564583663482225876060868577267388620 "HTTP/2 200 OK"
+05:45:04 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:45:04 ✅ NO 买单已挂
+05:46:01 💥 [NO] 买入成交
+05:46:01 📱 通知已记录 [info]: 💥 【V8.1 买入成交】
+━━━━━━━━━━━━━━━━━━━━
+📊 市场: 1766465.....
+05:46:01 🎯 [NO] 单边暴露，挂 TP @0.65
+05:46:01 📤 [NO] 尝试挂 TP @0.65 (attempt 1/5)
+05:46:03 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=8172460159348375568597153624492804742490621233715879836396826685013885633628 "HTTP/2 200 OK"
+05:46:04 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:46:04 ❌ [NO] TP 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 0, order amount: 10000000'}]
+05:46:04 ⏳ [NO] 等待2秒后重试...
+05:46:06 📤 [NO] 尝试挂 TP @0.65 (attempt 2/5)
+05:46:06 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:46:06 ❌ [NO] TP 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 0, order amount: 10000000'}]
+05:46:06 ⏳ [NO] 等待2秒后重试...
+05:46:08 📤 [NO] 尝试挂 TP @0.65 (attempt 3/5)
+05:46:09 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:46:09 ✅ [NO] 止盈已挂 @0.65
+05:46:09 🛡️ [NO] TP挂单成功，立即挂SL @0.3
+05:46:09 📤 [NO] 尝试挂 SL @0.3 (attempt 1/5)
+05:46:10 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:46:10 ❌ [NO] SL 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 10000000, sum of active orders: 10000000, sum of matched orders: 0, order amount: 10000000'}]
+05:46:10 ⏳ [NO] 等待2秒后重试...
+05:46:12 📤 [NO] 尝试挂 SL @0.3 (attempt 2/5)
+05:46:12 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:46:12 ❌ [NO] SL 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 10000000, sum of active orders: 10000000, sum of matched orders: 0, order amount: 10000000'}]
+05:46:12 ⏳ [NO] 等待2秒后重试...
+05:46:14 📤 [NO] 尝试挂 SL @0.3 (attempt 3/5)
+05:46:15 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:46:15 ❌ [NO] SL 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 10000000, sum of active orders: 10000000, sum of matched orders: 0, order amount: 10000000'}]
+05:46:15 ⏳ [NO] 等待2秒后重试...
+05:46:17 📤 [NO] 尝试挂 SL @0.3 (attempt 4/5)
+05:46:17 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:46:17 ❌ [NO] SL 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 10000000, sum of active orders: 10000000, sum of matched orders: 0, order amount: 10000000'}]
+05:46:17 ⏳ [NO] 等待2秒后重试...
+05:46:19 📤 [NO] 尝试挂 SL @0.3 (attempt 5/5)
+05:46:20 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 400 Bad Request"
+05:46:20 ❌ [NO] SL 挂单失败: PolyApiException[status_code=400, error_message={'error': 'not enough balance / allowance: the balance is not enough -> balance: 10000000, sum of active orders: 10000000, sum of matched orders: 0, order amount: 10000000'}]
+05:46:20 🚨 [NO] SL 挂单5次全部失败！持仓无保护！
+05:46:20 📱 通知已记录 [warning]: 🚨 【V8.1 紧急警告】
+━━━━━━━━━━━━━━━━━━━━
+⚠️ SL挂单5次失败
+📊 市...
+05:46:20 ⚠️ [NO] SL挂单失败，仅TP保护
+
+📊 V8.1 (TP=0.65, SL触发=2次<0.35)
+累计 1 场 | 总盈亏: $3.50
+🎯 止盈: 1 次 | +$3.50
+💰 套利: 0 次 | +$0.00
+🛑 止损: 0 次 | -$0.00
+05:49:56 📱 通知已记录 [info]: 📊 【V8.1 交易日报】
+━━━━━━━━━━━━━━━━━━━━
+📅 时间: 2026-03-3...
+05:50:02 🎯 入场: 1766665... | TP=0.65, SL触发<0.35x2次
+05:50:02 📱 通知已记录 [info]: 🎯 【V8.1 入场】
+━━━━━━━━━━━━━━━━━━━━
+📊 市场: 1766665...
+...
+05:50:03 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=95666870525360044815785663728217144533443690049277245450129483695736508320677 "HTTP/2 200 OK"
+05:50:03 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=95666870525360044815785663728217144533443690049277245450129483695736508320677 "HTTP/2 200 OK"
+05:50:03 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=95666870525360044815785663728217144533443690049277245450129483695736508320677 "HTTP/2 200 OK"
+05:50:04 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:50:04 ✅ YES 买单已挂
+05:50:04 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=18095525486910260681390409568066425595158501065479017822126466733123077346310 "HTTP/2 200 OK"
+05:50:04 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=18095525486910260681390409568066425595158501065479017822126466733123077346310 "HTTP/2 200 OK"
+05:50:04 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=18095525486910260681390409568066425595158501065479017822126466733123077346310 "HTTP/2 200 OK"
+05:50:05 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:50:05 ✅ NO 买单已挂

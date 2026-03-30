@@ -1,0 +1,13 @@
+05:32:57 HTTP Request: POST https://clob.polymarket.com/auth/api-key "HTTP/2 400 Bad Request"
+05:32:58 HTTP Request: GET https://clob.polymarket.com/auth/derive-api-key "HTTP/2 200 OK"
+05:32:58 ✅ V8.1 CLOB 就绪
+05:32:58 📂 恢复持仓: 1766354... | YES:False NO:False | 状态:PENDING
+05:32:59 📂 恢复持仓: 1766359... | YES:False NO:False | 状态:PENDING
+05:33:00 📂 恢复持仓: 1766399... | YES:False NO:False | 状态:PENDING
+05:33:00 🤖 V8.1 启动
+05:33:00 策略: 0.3入场 → 0.65止盈 → 两次<0.35触发SL@0.3 → 撤掉未成交BUY
+05:33:00 📊 已恢复 3 个市场，3 个持仓
+05:33:02 🔌 WebSocket 连接成功
+05:33:03 📱 通知已记录 [info]: 🚀 【V8.1 启动】
+━━━━━━━━━━━━━━━━━━━━
+⏰ 启动时间: 2026-03-3...

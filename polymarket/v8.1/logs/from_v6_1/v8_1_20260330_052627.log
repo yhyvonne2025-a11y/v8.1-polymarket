@@ -1,0 +1,36 @@
+05:26:28 HTTP Request: POST https://clob.polymarket.com/auth/api-key "HTTP/2 400 Bad Request"
+05:26:29 HTTP Request: GET https://clob.polymarket.com/auth/derive-api-key "HTTP/2 200 OK"
+05:26:29 ✅ V8.1 CLOB 就绪
+05:26:29 📂 恢复持仓: 1766354... | YES:False NO:False | 状态:PENDING
+05:26:30 📂 恢复持仓: 1766359... | YES:False NO:False | 状态:PENDING
+05:26:30 🤖 V8.1 启动
+05:26:30 策略: 0.3入场 → 0.65止盈 → 两次<0.35触发SL@0.3 → 撤掉未成交BUY
+05:26:30 📊 已恢复 2 个市场，2 个持仓
+05:26:32 🔌 WebSocket 连接成功
+05:26:34 📱 通知已记录 [info]: 🚀 【V8.1 启动】
+━━━━━━━━━━━━━━━━━━━━
+⏰ 启动时间: 2026-03-3...
+05:30:02 🎯 入场: 1766399... | TP=0.65, SL触发<0.35x2次
+05:30:02 📱 通知已记录 [info]: 🎯 【V8.1 入场】
+━━━━━━━━━━━━━━━━━━━━
+📊 市场: 1766399...
+...
+05:30:03 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=113139305615131123912636441579610418782145930120571150621709447779133581128505 "HTTP/2 200 OK"
+05:30:03 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=113139305615131123912636441579610418782145930120571150621709447779133581128505 "HTTP/2 200 OK"
+05:30:03 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=113139305615131123912636441579610418782145930120571150621709447779133581128505 "HTTP/2 200 OK"
+05:30:04 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:30:04 ✅ YES 买单已挂
+05:30:04 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=388695971410357809371047674642053550785035762113130760455931504246858727530 "HTTP/2 200 OK"
+05:30:04 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=388695971410357809371047674642053550785035762113130760455931504246858727530 "HTTP/2 200 OK"
+05:30:05 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=388695971410357809371047674642053550785035762113130760455931504246858727530 "HTTP/2 200 OK"
+05:30:05 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:30:05 ✅ NO 买单已挂
+
+📊 V8.1 (TP=0.65, SL触发=2次<0.35)
+累计 0 场 | 总盈亏: $0.00
+🎯 止盈: 0 次 | +$0.00
+💰 套利: 0 次 | +$0.00
+🛑 止损: 0 次 | -$0.00
+05:31:31 📱 通知已记录 [info]: 📊 【V8.1 交易日报】
+━━━━━━━━━━━━━━━━━━━━
+📅 时间: 2026-03-3...

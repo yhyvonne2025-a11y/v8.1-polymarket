@@ -1,0 +1,49 @@
+05:20:20 HTTP Request: POST https://clob.polymarket.com/auth/api-key "HTTP/2 400 Bad Request"
+05:20:21 HTTP Request: GET https://clob.polymarket.com/auth/derive-api-key "HTTP/2 200 OK"
+05:20:21 ✅ V6.1 Optimized CLOB 就绪
+05:20:21 🤖 V6.1 Optimized 启动
+05:20:21 策略: 0.3入场 → 0.65止盈 → 两次<0.35触发SL@0.3 → 撤掉未成交BUY
+05:20:21 📊 已恢复 0 个市场，0 个持仓
+05:20:22 🔌 WebSocket 连接成功
+05:20:24 📱 通知已记录 [info]: 🚀 【V6.1 启动】
+━━━━━━━━━━━━━━━━━━━━
+⏰ 启动时间: 2026-03-3...
+05:20:24 🎯 入场: 1766354... | TP=0.65, SL触发<0.35x2次
+05:20:24 📱 通知已记录 [info]: 🎯 【V6.1 入场】
+━━━━━━━━━━━━━━━━━━━━
+📊 市场: 1766354...
+...
+05:20:25 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=2810138680425028508966297782536460796922397915078689460810364947667506412885 "HTTP/2 200 OK"
+05:20:25 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=2810138680425028508966297782536460796922397915078689460810364947667506412885 "HTTP/2 200 OK"
+05:20:25 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=2810138680425028508966297782536460796922397915078689460810364947667506412885 "HTTP/2 200 OK"
+05:20:26 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:20:26 ✅ YES 买单已挂
+05:20:26 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=37454901769401555426632746110577687122062915358143401387141197103146619444894 "HTTP/2 200 OK"
+05:20:26 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=37454901769401555426632746110577687122062915358143401387141197103146619444894 "HTTP/2 200 OK"
+05:20:26 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=37454901769401555426632746110577687122062915358143401387141197103146619444894 "HTTP/2 200 OK"
+05:20:27 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:20:27 ✅ NO 买单已挂
+05:25:05 🎯 入场: 1766359... | TP=0.65, SL触发<0.35x2次
+05:25:05 📱 通知已记录 [info]: 🎯 【V6.1 入场】
+━━━━━━━━━━━━━━━━━━━━
+📊 市场: 1766359...
+...
+05:25:06 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=102511347310613329372491233293515071005563815598148581489018087778416851774548 "HTTP/2 200 OK"
+05:25:06 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=102511347310613329372491233293515071005563815598148581489018087778416851774548 "HTTP/2 200 OK"
+05:25:06 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=102511347310613329372491233293515071005563815598148581489018087778416851774548 "HTTP/2 200 OK"
+05:25:06 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:25:06 ✅ YES 买单已挂
+05:25:07 HTTP Request: GET https://clob.polymarket.com/tick-size?token_id=16604680520773703166242778967057660123845775150855984269185417199042271646134 "HTTP/2 200 OK"
+05:25:07 HTTP Request: GET https://clob.polymarket.com/neg-risk?token_id=16604680520773703166242778967057660123845775150855984269185417199042271646134 "HTTP/2 200 OK"
+05:25:07 HTTP Request: GET https://clob.polymarket.com/fee-rate?token_id=16604680520773703166242778967057660123845775150855984269185417199042271646134 "HTTP/2 200 OK"
+05:25:07 HTTP Request: POST https://clob.polymarket.com/order "HTTP/2 200 OK"
+05:25:07 ✅ NO 买单已挂
+
+📊 V6.1 Optimized (TP=0.65, SL触发=2次<0.35)
+累计 0 场 | 总盈亏: $0.00
+🎯 止盈: 0 次 | +$0.00
+💰 套利: 0 次 | +$0.00
+🛑 止损: 0 次 | -$0.00
+05:25:24 📱 通知已记录 [info]: 📊 【V6.1 交易日报】
+━━━━━━━━━━━━━━━━━━━━
+📅 时间: 2026-03-3...

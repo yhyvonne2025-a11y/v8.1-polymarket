@@ -525,7 +525,7 @@ class Engine:
         self.ws = WSMonitor(self)
         threading.Thread(target=lambda: asyncio.run(self.ws.connect()), daemon=True).start()
         log("🤖 V8.1 启动")
-        log(f"策略: 0.3入场 → {CONFIG['tp_price']}止盈 → 结束前{CONFIG['sl_trigger_before_end_sec']}秒触发SL@{CONFIG['sl_price']} → 撤掉未成交BUY")
+        log(f"策略: 0.3入场 → {CONFIG['tp_price']}止盈 → 结束前{CONFIG['sl_trigger_before_end_sec']}秒按市场价-buffer离场 → 撤掉未成交BUY")
         log(f"📊 已恢复 {len(self.placed_markets)} 个市场，{len(self.positions)} 个持仓")
 
     def _load_positions(self):
@@ -633,7 +633,15 @@ class Engine:
         if not self.client.can_sell():
             return False
         token = pos.yes_token if side == "YES" else pos.no_token
-        price = CONFIG["tp_price"] if order_type == "TP" else CONFIG["sl_price"]
+        if order_type == "TP":
+            price = CONFIG["tp_price"]
+        else:
+            market_price = self.client.get_price(token)
+            if market_price and market_price > 0:
+                price = max(CONFIG["sl_exit_floor"], round(market_price - CONFIG["sl_exit_buffer"], 3))
+            else:
+                price = CONFIG["sl_price"]
+            log(f"🏃 [{side}] 收盘前离场定价 | market={market_price:.3f} -> exit={price:.3f}")
         sell_size = pos.yes_filled_size if side == "YES" else pos.no_filled_size
         if sell_size <= 0:
             sell_size = CONFIG["entry_size"]
@@ -657,8 +665,8 @@ class Engine:
                 else:
                     pos.state = PosState.SL_PLACED
                     pos.exit_reason = "SL"
-                    pos.pending_close_pnl = (CONFIG["entry_price"] - CONFIG["sl_price"]) * sell_size
-                    log(f"🛑 [{side}] 止损已挂 @{CONFIG['sl_price']}")
+                    pos.pending_close_pnl = (CONFIG["entry_price"] - price) * sell_size
+                    log(f"🛑 [{side}] 收盘前离场单已挂 @{price}")
                 self.dump_positions()
                 return True
             error_msg = result.get('error', '')
@@ -1002,7 +1010,7 @@ class Engine:
                 return
         pos.state = PosState.PENDING
         self.dump_positions()
-        log(f"🛑 挂 SL | {side} @{CONFIG['sl_price']}")
+        log(f"🛑 挂收盘前离场单 | {side}")
         if self._try_place_tp_sl(pos, side, "SL"):
             pos.state = PosState.SL_PLACED
             self.dump_positions()
@@ -1104,7 +1112,7 @@ class Engine:
         time.sleep(3)
         # 启动通知
         send_feishu_notification(
-            f"🚀 【V8.1 启动】\n━━━━━━━━━━━━━━━━━━━━\n⏰ 启动时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n📊 策略: 0.3入场 → {CONFIG['tp_price']}止盈 → 结束前{CONFIG['sl_trigger_before_end_sec']}秒触发SL\n💰 单量: {CONFIG['entry_size']} shares\n━━━━━━━━━━━━━━━━━━━━",
+            f"🚀 【V8.1 启动】\n━━━━━━━━━━━━━━━━━━━━\n⏰ 启动时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n📊 策略: 0.3入场 → {CONFIG['tp_price']}止盈 → 结束前{CONFIG['sl_trigger_before_end_sec']}秒主动离场\n💰 单量: {CONFIG['entry_size']} shares\n━━━━━━━━━━━━━━━━━━━━",
             "info"
         )
         while True:

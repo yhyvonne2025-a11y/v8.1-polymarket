@@ -775,6 +775,36 @@ class Engine:
         log(f"⚡ [{other_side}] TP/SL 成交，启动连发撤 BUY 清场")
         return self._aggressive_cancel_buy_cleanup(pos, other_side, token, other_order)
 
+    def _sweep_post_exit_buy_cleanup(self):
+        """周期性兜底：已退出/SL挂单中的仓位继续补扫残留 BUY，避免遗漏到市场结束"""
+        now_ts = time.time()
+        for pos in list(self.positions.values()):
+            try:
+                if pos.state not in {PosState.SL_PLACED, PosState.CLOSED}:
+                    continue
+                if pos.state == PosState.CLOSED and pos.exit_reason not in {"SL", "TP"}:
+                    continue
+                last_cleanup_ts = getattr(pos, "last_cleanup_ts", 0.0) or 0.0
+                if now_ts - last_cleanup_ts < CONFIG["poll_price_interval"]:
+                    continue
+                open_side = pos.open_side()
+                if open_side == "YES":
+                    other_side = "NO"
+                    other_order = pos.no_buy_order
+                    token = pos.no_token
+                else:
+                    other_side = "YES"
+                    other_order = pos.yes_buy_order
+                    token = pos.yes_token
+                if not token:
+                    continue
+                log(f"🩺 [{other_side}] 周期性兜底扫描残留 BUY | market={pos.market_id[:20]}")
+                self._aggressive_cancel_buy_cleanup(pos, other_side, token, other_order)
+                pos.last_cleanup_ts = now_ts
+                self.dump_positions()
+            except Exception as e:
+                log(f"⚠️ [BUY-SWEEP] 兜底扫描失败 {pos.market_id[:20]}...: {e}")
+
     def _protect_position_after_fill(self, pos: Position, side: str):
         self.dump_positions()
         log(f"💥 [{side}] 买入成交")
@@ -1106,6 +1136,7 @@ class Engine:
             try:
                 self.scan_and_enter()
                 self._poll_price_triggers()
+                self._sweep_post_exit_buy_cleanup()
                 self.dump_positions()
                 if time.time() - self.stats.last_report >= 300:
                     report = self.stats.report()

@@ -202,9 +202,9 @@ _INSTANCE_LOCK = acquire_single_instance_lock("v8_1")
 CONFIG = {
     "entry_price": 0.30,
     "entry_size": 10,
-    "tp_price": 0.65,         # ✅ 改为 0.65
+    "tp_price": 0.50,         # ✅ 改为 0.50
     "sl_price": 0.30,
-    "sl_trigger_price": 0.30, # ✅ 触发价 0.30
+    "sl_trigger_price": 0.40, # ✅ 触发价 0.40
     "sl_trigger_count": 2,    # ✅ 两次触发
     "entry_retry_count": 3,   # ✅ 入场整组重挂次数
     "entry_retry_delay": 1.5, # ✅ 入场整组重挂间隔（秒）
@@ -214,6 +214,9 @@ CONFIG = {
     "ws_retry_delay": 5,
     "max_cancel_retries": 10,
     "tp_sl_retry_interval": 2,
+    "aggressive_cancel_rounds": 8,
+    "aggressive_cancel_interval": 0.8,
+    "aggressive_cancel_quiet_rounds": 2,
 }
 
 LOG_FILE = Path(__file__).parent / "logs" / f"v8_1_{datetime.now():%Y%m%d_%H%M%S}.log"
@@ -249,7 +252,7 @@ class Stats:
         total = self.scene1_count + self.scene2_count + self.scene3_count
         total_pnl = self.scene1_profit + self.scene2_profit - self.scene3_loss
         return f"""
-📊 V8.1 (TP=0.65, SL触发=2次<0.35)
+📊 V8.1 (TP=0.50, SL触发=2次<0.4)
 累计 {total} 场 | 总盈亏: ${total_pnl:.2f}
 🎯 止盈: {self.scene1_count} 次 | +${self.scene1_profit:.2f}
 💰 套利: {self.scene2_count} 次 | +${self.scene2_profit:.2f}
@@ -285,7 +288,7 @@ class NotificationFormatter:
 📦 成交数量: {size} shares{pnl_line}
 ⏰ 成交时间: {datetime.now().strftime('%H:%M:%S')}
 ━━━━━━━━━━━━━━━━━━━━
-下一步: 自动挂 TP @0.65 / 监控 SL 触发"""
+下一步: 自动挂 TP @0.50 / 监控 SL 触发"""
 
     @staticmethod
     def format_tp_filled(market_id: str, side: str, tp_price: float, profit: float, total_tp: int) -> str:
@@ -524,7 +527,7 @@ class Engine:
         self.ws = WSMonitor(self)
         threading.Thread(target=lambda: asyncio.run(self.ws.connect()), daemon=True).start()
         log("🤖 V8.1 启动")
-        log(f"策略: 0.3入场 → {CONFIG['tp_price']}止盈 → 两次<0.35触发SL@{CONFIG['sl_price']} → 撤掉未成交BUY")
+        log(f"策略: 0.3入场 → {CONFIG['tp_price']}止盈 → 两次<{CONFIG['sl_trigger_price']}触发SL@{CONFIG['sl_price']} → 撤掉未成交BUY")
         log(f"📊 已恢复 {len(self.placed_markets)} 个市场，{len(self.positions)} 个持仓")
 
     def _load_positions(self):
@@ -575,11 +578,21 @@ class Engine:
             entry_size=CONFIG["entry_size"]
         )
         # 恢复状态
+        pos.state = pos_data.get("state", PosState.PENDING)
+        pos.yes_buy_order = pos_data.get("yes_buy_order", "")
+        pos.no_buy_order = pos_data.get("no_buy_order", "")
+        pos.yes_sell_order = pos_data.get("yes_sell_order", "")
+        pos.no_sell_order = pos_data.get("no_sell_order", "")
         pos.yes_filled = pos_data.get("yes_filled", False)
         pos.no_filled = pos_data.get("no_filled", False)
+        pos.yes_filled_size = pos_data.get("yes_filled_size", 0.0)
+        pos.no_filled_size = pos_data.get("no_filled_size", 0.0)
+        pos.exit_reason = pos_data.get("exit_reason", "")
+        pos.pending_close_pnl = pos_data.get("pending_close_pnl", 0.0)
         pos.sl_trigger_count = pos_data.get("sl_trigger_count", 0)
+        pos.last_sl_check_price = pos_data.get("last_sl_check_price", 0.0)
         self.positions[market_id] = pos
-        log(f"📂 恢复持仓: {market_id[:20]}... | YES:{pos.yes_filled} NO:{pos.no_filled} | 状态:{pos_data.get('state')}")
+        log(f"📂 恢复持仓: {market_id[:20]}... | YES:{pos.yes_filled} NO:{pos.no_filled} | 状态:{pos.state}")
 
     def dump_positions(self):
         try:
@@ -599,9 +612,18 @@ class Engine:
                     "market_id": pos.market_id,
                     "state": pos.state,
                     "open_side": pos.open_side(),
+                    "yes_buy_order": pos.yes_buy_order,
+                    "no_buy_order": pos.no_buy_order,
+                    "yes_sell_order": pos.yes_sell_order,
+                    "no_sell_order": pos.no_sell_order,
                     "yes_filled": pos.yes_filled,
                     "no_filled": pos.no_filled,
+                    "yes_filled_size": pos.yes_filled_size,
+                    "no_filled_size": pos.no_filled_size,
+                    "exit_reason": pos.exit_reason,
+                    "pending_close_pnl": pos.pending_close_pnl,
                     "sl_trigger_count": pos.sl_trigger_count,
+                    "last_sl_check_price": pos.last_sl_check_price,
                 })
             with open(self.positions_file, "w", encoding="utf-8") as f:
                 json.dump(payload, f, ensure_ascii=False, indent=2)
@@ -673,27 +695,85 @@ class Engine:
         log(f"⚠️ 撤单失败: {desc}")
         return False
 
+    def _extract_order_fields(self, order: dict) -> tuple[str, str, str]:
+        order_id = str(order.get("id") or order.get("orderID") or order.get("order_id") or "")
+        asset_id = str(order.get("asset_id") or order.get("assetId") or order.get("token_id") or order.get("tokenId") or "")
+        side = str(order.get("side") or order.get("order_side") or "").upper()
+        return order_id, asset_id, side
+
+    def _aggressive_cancel_buy_cleanup(self, pos: Position, side: str, token_id: str, known_order_id: str = "") -> bool:
+        quiet_rounds = 0
+        cancelled_any = False
+        for round_no in range(1, CONFIG["aggressive_cancel_rounds"] + 1):
+            found_this_round = False
+
+            if known_order_id:
+                result = self.client.cancel_order(known_order_id)
+                if result["success"]:
+                    log(f"✅ [{side}] BUY 撤单成功 | source=local | round={round_no}")
+                    cancelled_any = True
+                    found_this_round = True
+                    if side == "YES":
+                        pos.yes_buy_order = ""
+                    else:
+                        pos.no_buy_order = ""
+                    known_order_id = ""
+                    self.dump_positions()
+                else:
+                    log(f"⚠️ [{side}] 本地 BUY 撤单失败 | round={round_no} | err={result.get('error')}")
+
+            try:
+                open_orders = self.client.get_open_orders()
+            except Exception as e:
+                open_orders = []
+                log(f"⚠️ [{side}] 查询 open orders 失败 | round={round_no} | err={e}")
+
+            matched_orders = []
+            for order in open_orders:
+                order_id, asset_id, order_side = self._extract_order_fields(order)
+                if asset_id == str(token_id) and order_side == "BUY" and order_id:
+                    matched_orders.append(order_id)
+
+            if matched_orders:
+                found_this_round = True
+                for order_id in matched_orders:
+                    result = self.client.cancel_order(order_id)
+                    if result["success"]:
+                        log(f"✅ [{side}] BUY 撤单成功 | source=open_orders | round={round_no} | order={order_id[:12]}")
+                        cancelled_any = True
+                        if side == "YES" and pos.yes_buy_order == order_id:
+                            pos.yes_buy_order = ""
+                        if side == "NO" and pos.no_buy_order == order_id:
+                            pos.no_buy_order = ""
+                        self.dump_positions()
+                    else:
+                        log(f"⚠️ [{side}] open_orders BUY 撤单失败 | round={round_no} | order={order_id[:12]} | err={result.get('error')}")
+
+            if found_this_round:
+                quiet_rounds = 0
+            else:
+                quiet_rounds += 1
+                log(f"ℹ️ [{side}] 本轮未发现残留 BUY | round={round_no} | quiet={quiet_rounds}/{CONFIG['aggressive_cancel_quiet_rounds']}")
+                if quiet_rounds >= CONFIG["aggressive_cancel_quiet_rounds"]:
+                    log(f"✅ [{side}] 连发撤 BUY 清场结束")
+                    return True
+
+            if round_no < CONFIG["aggressive_cancel_rounds"]:
+                time.sleep(CONFIG["aggressive_cancel_interval"])
+
+        if cancelled_any:
+            log(f"✅ [{side}] 连发撤 BUY 达到最大轮数后结束")
+            return True
+        log(f"⚠️ [{side}] 连发撤 BUY 结束：未确认发现残留挂单")
+        return False
+
     def _force_cancel_other_buy(self, pos: Position, filled_side: str) -> bool:
-        """✅ TP/SL 成交后强制撤销另一边 BUY 挂单"""
+        """✅ TP/SL 成交后强制撤销另一边 BUY 挂单（短时连发清场）"""
         other_side = "NO" if filled_side == "YES" else "YES"
         other_order = pos.no_buy_order if filled_side == "YES" else pos.yes_buy_order
-        if not other_order:
-            log(f"✅ [{other_side}] 无 BUY 挂单需撤销")
-            return True
-        log(f"⚡ [{other_side}] TP/SL 成交，撤销 BUY 挂单")
-        for attempt in range(1, CONFIG["max_cancel_retries"] + 1):
-            result = self.client.cancel_order(other_order)
-            if result["success"]:
-                log(f"✅ [{other_side}] BUY 挂单撤销成功 | attempt={attempt}")
-                if filled_side == "YES":
-                    pos.no_buy_order = ""
-                else:
-                    pos.yes_buy_order = ""
-                return True
-            log(f"⚠️ [{other_side}] 撤销失败 | attempt={attempt}")
-            time.sleep(0.5)
-        log(f"🚨 [{other_side}] BUY 挂单撤销最终失败")
-        return False
+        token = pos.no_token if filled_side == "YES" else pos.yes_token
+        log(f"⚡ [{other_side}] TP/SL 成交，启动连发撤 BUY 清场")
+        return self._aggressive_cancel_buy_cleanup(pos, other_side, token, other_order)
 
     def _protect_position_after_fill(self, pos: Position, side: str):
         self.dump_positions()
@@ -877,7 +957,7 @@ class Engine:
                 send_feishu_notification(msg, "warning")
                 self.dump_positions()
                 if pos.sl_trigger_count >= CONFIG["sl_trigger_count"]:
-                    log(f"🚨 [SL-TRIGGER] {side} 触发次数达标，启动撤 TP 挂 SL")
+                    log(f"🚨 [SL-TRIGGER] {side} 触发次数达标，启动挂 SL 流程")
                     self._trigger_sl(pos, side)
             else:
                 if pos.sl_trigger_count > 0:
@@ -887,7 +967,7 @@ class Engine:
             pos.last_sl_check_price = price
 
     def _trigger_sl(self, pos: Position, side: str):
-        """启动止损流程：先撤 TP，再挂 SL"""
+        """启动止损流程：先撤 TP，再挂 SL；对侧 BUY 在 SL 成交后清理"""
         if pos.state == PosState.SL_PLACED:
             log(f"ℹ️ [{side}] SL 已在挂单中，跳过重复触发")
             return

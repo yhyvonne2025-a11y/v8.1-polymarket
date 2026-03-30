@@ -203,8 +203,8 @@ CONFIG = {
     "entry_price": 0.30,
     "entry_size": 10,
     "tp_price": 0.55,         # ✅ 改为 0.55
-    "sl_price": 0.30,
-    "sl_trigger_price": 0.40, # ✅ 触发价 0.40
+    "sl_price": 0.20,
+    "sl_trigger_price": 0.30,
     "sl_trigger_count": 2,    # ✅ 两次触发
     "entry_retry_count": 3,   # ✅ 入场整组重挂次数
     "entry_retry_delay": 1.5, # ✅ 入场整组重挂间隔（秒）
@@ -213,7 +213,7 @@ CONFIG = {
     "loop_interval": 5,
     "ws_retry_delay": 5,
     "max_cancel_retries": 10,
-    "tp_sl_retry_interval": 2,
+    "tp_sl_retry_delays": [0.2, 0.5, 1.0, 1.5, 2.0],
     "aggressive_cancel_rounds": 8,
     "aggressive_cancel_interval": 0.8,
     "aggressive_cancel_quiet_rounds": 2,
@@ -643,10 +643,11 @@ class Engine:
         if sell_size <= 0:
             sell_size = CONFIG["entry_size"]
         
-        # WS信号触发，立即挂单，不等待链上确认
-        # 间隔2秒，连续挂5次
-        for attempt in range(retry_count):
-            log(f"📤 [{side}] 尝试挂 {order_type} @{price} (attempt {attempt + 1}/{retry_count})")
+        # WS信号触发，立即挂单；失败后快速短退避重试
+        retry_delays = CONFIG.get("tp_sl_retry_delays", [0.2, 0.5, 1.0, 1.5, 2.0])
+        max_attempts = min(retry_count, len(retry_delays))
+        for attempt in range(max_attempts):
+            log(f"📤 [{side}] 尝试挂 {order_type} @{price} (attempt {attempt + 1}/{max_attempts})")
             result = self.client.place_order(token, price, sell_size, "SELL")
             if result["success"]:
                 if side == "YES":
@@ -665,13 +666,12 @@ class Engine:
                     log(f"🛑 [{side}] 止损已挂 @{CONFIG['sl_price']}")
                 self.dump_positions()
                 return True
-            else:
-                error_msg = result.get('error', '')
-                log(f"❌ [{side}] {order_type} 挂单失败: {error_msg}")
-                # 继续重试，间隔2秒
-                if attempt < retry_count - 1:
-                    log(f"⏳ [{side}] 等待2秒后重试...")
-                    time.sleep(2)
+            error_msg = result.get('error', '')
+            log(f"❌ [{side}] {order_type} 挂单失败: {error_msg}")
+            if attempt < max_attempts - 1:
+                delay = retry_delays[attempt]
+                log(f"⏳ [{side}] {delay:.1f}秒后重试...")
+                time.sleep(delay)
         
         # 5次都失败，发送报警
         log(f"🚨 [{side}] {order_type} 挂单5次全部失败！持仓无保护！")
@@ -806,14 +806,8 @@ class Engine:
                 log(f"⚠️ [BUY-SWEEP] 兜底扫描失败 {pos.market_id[:20]}...: {e}")
 
     def _protect_position_after_fill(self, pos: Position, side: str):
-        self.dump_positions()
-        log(f"💥 [{side}] 买入成交")
         fill_size = pos.yes_filled_size if side == "YES" else pos.no_filled_size
-        # 通知：买入成交
-        msg = NotificationFormatter.format_buy_filled(
-            pos.market_id, side, CONFIG['entry_price'], fill_size or CONFIG['entry_size']
-        )
-        send_feishu_notification(msg, "info")
+        log(f"💥 [{side}] 买入成交")
         if pos.has_both_filled():
             log("💰 双边套利成立")
             if pos.yes_sell_order:
@@ -848,9 +842,18 @@ class Engine:
                 pos.exit_reason = "TP"
                 pos.sl_trigger_count = 0
                 pos.last_sl_check_price = 0.0
-                log(f"✅ [{side}] 已进入 TP 保护，等待两次<{CONFIG['sl_trigger_price']} 触发 SL")
                 self.dump_positions()
+                msg = NotificationFormatter.format_buy_filled(
+                    pos.market_id, side, CONFIG['entry_price'], fill_size or CONFIG['entry_size']
+                )
+                send_feishu_notification(msg, "info")
+                log(f"✅ [{side}] 已进入 TP 保护，等待两次<{CONFIG['sl_trigger_price']} 触发 SL")
             else:
+                self.dump_positions()
+                msg = NotificationFormatter.format_buy_filled(
+                    pos.market_id, side, CONFIG['entry_price'], fill_size or CONFIG['entry_size']
+                )
+                send_feishu_notification(msg, "info")
                 log(f"🚨 [{side}] TP挂单失败，持仓无保护！")
 
     def on_buy_fill(self, token_id: str, order_id: str, size: float = 0.0):

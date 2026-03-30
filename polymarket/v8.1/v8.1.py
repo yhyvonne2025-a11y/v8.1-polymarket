@@ -391,9 +391,7 @@ class Position:
     state: str = PosState.PENDING
     exit_reason: str = ""
     pending_close_pnl: float = 0.0
-    # ✅ SL 触发计数
-    sl_trigger_count: int = 0
-    last_sl_check_price: float = 0.0
+    sl_triggered_by_time: bool = False
     last_poll_ts: float = 0.0
 
     def open_side(self) -> Optional[str]:
@@ -527,7 +525,7 @@ class Engine:
         self.ws = WSMonitor(self)
         threading.Thread(target=lambda: asyncio.run(self.ws.connect()), daemon=True).start()
         log("🤖 V8.1 启动")
-        log(f"策略: 0.3入场 → {CONFIG['tp_price']}止盈 → 两次<{CONFIG['sl_trigger_price']}触发SL@{CONFIG['sl_price']} → 撤掉未成交BUY")
+        log(f"策略: 0.3入场 → {CONFIG['tp_price']}止盈 → 结束前{CONFIG['sl_trigger_before_end_sec']}秒触发SL@{CONFIG['sl_price']} → 撤掉未成交BUY")
         log(f"📊 已恢复 {len(self.placed_markets)} 个市场，{len(self.positions)} 个持仓")
 
     def _load_positions(self):
@@ -572,7 +570,7 @@ class Engine:
         # 创建 Position 对象
         pos = Position(
             market_id=market_id,
-            market_end_ts=market.get("endDate", int(time.time())),
+            market_end_ts=int(market.get("endDate", int(time.time()))),
             yes_token=tokens[0],
             no_token=tokens[1],
             entry_size=CONFIG["entry_size"]
@@ -589,8 +587,7 @@ class Engine:
         pos.no_filled_size = pos_data.get("no_filled_size", 0.0)
         pos.exit_reason = pos_data.get("exit_reason", "")
         pos.pending_close_pnl = pos_data.get("pending_close_pnl", 0.0)
-        pos.sl_trigger_count = pos_data.get("sl_trigger_count", 0)
-        pos.last_sl_check_price = pos_data.get("last_sl_check_price", 0.0)
+        pos.sl_triggered_by_time = pos_data.get("sl_triggered_by_time", False)
         self.positions[market_id] = pos
         log(f"📂 恢复持仓: {market_id[:20]}... | YES:{pos.yes_filled} NO:{pos.no_filled} | 状态:{pos.state}")
 
@@ -602,8 +599,7 @@ class Engine:
                 "timestamp": now,
                 "config": {
                     "tp_price": CONFIG["tp_price"],
-                    "sl_trigger_price": CONFIG["sl_trigger_price"],
-                    "sl_trigger_count": CONFIG["sl_trigger_count"],
+                    "sl_trigger_before_end_sec": CONFIG["sl_trigger_before_end_sec"],
                 },
                 "positions": []
             }
@@ -622,8 +618,7 @@ class Engine:
                     "no_filled_size": pos.no_filled_size,
                     "exit_reason": pos.exit_reason,
                     "pending_close_pnl": pos.pending_close_pnl,
-                    "sl_trigger_count": pos.sl_trigger_count,
-                    "last_sl_check_price": pos.last_sl_check_price,
+                    "sl_triggered_by_time": pos.sl_triggered_by_time,
                 })
             with open(self.positions_file, "w", encoding="utf-8") as f:
                 json.dump(payload, f, ensure_ascii=False, indent=2)
@@ -840,14 +835,13 @@ class Engine:
             if self._try_place_tp_sl(pos, side, "TP"):
                 pos.state = PosState.TP_PLACED
                 pos.exit_reason = "TP"
-                pos.sl_trigger_count = 0
-                pos.last_sl_check_price = 0.0
+                pos.sl_triggered_by_time = False
                 self.dump_positions()
                 msg = NotificationFormatter.format_buy_filled(
                     pos.market_id, side, CONFIG['entry_price'], fill_size or CONFIG['entry_size']
                 )
                 send_feishu_notification(msg, "info")
-                log(f"✅ [{side}] 已进入 TP 保护，等待两次<{CONFIG['sl_trigger_price']} 触发 SL")
+                log(f"✅ [{side}] 已进入 TP 保护，等待市场结束前{CONFIG['sl_trigger_before_end_sec']}秒触发 SL")
             else:
                 self.dump_positions()
                 msg = NotificationFormatter.format_buy_filled(
@@ -966,38 +960,33 @@ class Engine:
                     return
 
     def _check_price_trigger(self, market_id: str, price: float):
-        """✅ 连续两次检查低于触发价后挂 SL（只在 TP 挂上后才执行）"""
-        for pos in self.positions.values():
-            if pos.state == PosState.CLOSED:
-                continue
-            if pos.market_id != market_id:
-                continue
-            if pos.state != PosState.TP_PLACED:
-                continue
-            side = pos.open_side()
-            if not side:
-                continue
-            fill_size = pos.yes_filled_size if side == "YES" else pos.no_filled_size
-            if fill_size and fill_size < CONFIG["min_protect_size"]:
-                continue
-            trigger_price = CONFIG["sl_trigger_price"]
-            if price < trigger_price:
-                pos.sl_trigger_count += 1
-                log(f"📉 [SL-TRIGGER] {side} 价格 {price} < {trigger_price} | count={pos.sl_trigger_count}/{CONFIG['sl_trigger_count']}")
-                msg = NotificationFormatter.format_sl_trigger(
-                    pos.market_id, side, price, trigger_price, pos.sl_trigger_count
-                )
-                send_feishu_notification(msg, "warning")
+        """已弃用：保留空实现，当前不使用价格型 SL。"""
+        return
+
+    def _check_time_based_sl(self):
+        """市场结束前固定时间触发 SL：撤 TP，再挂固定 SL。"""
+        now_ts = time.time()
+        for pos in list(self.positions.values()):
+            try:
+                if pos.state != PosState.TP_PLACED:
+                    continue
+                if pos.sl_triggered_by_time:
+                    continue
+                side = pos.open_side()
+                if not side:
+                    continue
+                fill_size = pos.yes_filled_size if side == "YES" else pos.no_filled_size
+                if fill_size and fill_size < CONFIG["min_protect_size"]:
+                    continue
+                remaining = int(pos.market_end_ts - now_ts)
+                if remaining > CONFIG["sl_trigger_before_end_sec"]:
+                    continue
+                pos.sl_triggered_by_time = True
+                log(f"⏰ [TIME-SL] {side} 距结束剩余 {remaining}s，启动 SL 流程 | market={pos.market_id[:20]}")
                 self.dump_positions()
-                if pos.sl_trigger_count >= CONFIG["sl_trigger_count"]:
-                    log(f"🚨 [SL-TRIGGER] {side} 触发次数达标，启动挂 SL 流程")
-                    self._trigger_sl(pos, side)
-            else:
-                if pos.sl_trigger_count > 0:
-                    log(f"📈 [SL-TRIGGER] {side} 价格回升至 {price}，重置触发计数")
-                    pos.sl_trigger_count = 0
-                    self.dump_positions()
-            pos.last_sl_check_price = price
+                self._trigger_sl(pos, side)
+            except Exception as e:
+                log(f"⚠️ [TIME-SL] 检查失败 {pos.market_id[:20]}...: {e}")
 
     def _trigger_sl(self, pos: Position, side: str):
         """启动止损流程：先撤 TP，再挂 SL；对侧 BUY 在 SL 成交后清理"""
@@ -1025,25 +1014,8 @@ class Engine:
                 self.dump_positions()
 
     def _poll_price_triggers(self):
-        """轮询兜底：检查 TP 保护中的持仓价格，避免 WS 漏触发"""
-        now_ts = time.time()
-        for pos in list(self.positions.values()):
-            try:
-                if pos.state != PosState.TP_PLACED:
-                    continue
-                if now_ts - pos.last_poll_ts < CONFIG["poll_price_interval"]:
-                    continue
-                side = pos.open_side()
-                if not side:
-                    continue
-                token = pos.yes_token if side == "YES" else pos.no_token
-                price = self.client.get_price(token)
-                pos.last_poll_ts = now_ts
-                if price and price > 0:
-                    log(f"🔍 [POLL] {side} 当前价格 {price:.4f} | market={pos.market_id}")
-                    self._check_price_trigger(pos.market_id, price)
-            except Exception as e:
-                log(f"⚠️ [POLL] 价格轮询失败 {pos.market_id[:20]}...: {e}")
+        """当前仅保留时间型 SL 兜底。"""
+        self._check_time_based_sl()
 
     def _place_dual_entry_orders(self, pos: Position) -> bool:
         """严格双边：任一边失败则撤销成功边，并整组重挂"""
@@ -1116,7 +1088,7 @@ class Engine:
                 no_token=tokens[1],
                 entry_size=CONFIG["entry_size"]
             )
-            log(f"🎯 入场: {mid[:20]}... | TP={CONFIG['tp_price']}, SL触发<{CONFIG['sl_trigger_price']}x{CONFIG['sl_trigger_count']}次")
+            log(f"🎯 入场: {mid[:20]}... | TP={CONFIG['tp_price']}, SL触发=结束前{CONFIG['sl_trigger_before_end_sec']}秒")
             # 通知：入场
             msg = NotificationFormatter.format_entry(mid, "YES/NO", CONFIG['entry_price'], CONFIG['entry_size'])
             send_feishu_notification(msg, "info")
@@ -1132,7 +1104,7 @@ class Engine:
         time.sleep(3)
         # 启动通知
         send_feishu_notification(
-            f"🚀 【V8.1 启动】\n━━━━━━━━━━━━━━━━━━━━\n⏰ 启动时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n📊 策略: 0.3入场 → {CONFIG['tp_price']}止盈 → 两次<{CONFIG['sl_trigger_price']}触发SL\n💰 单量: {CONFIG['entry_size']} shares\n━━━━━━━━━━━━━━━━━━━━",
+            f"🚀 【V8.1 启动】\n━━━━━━━━━━━━━━━━━━━━\n⏰ 启动时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n📊 策略: 0.3入场 → {CONFIG['tp_price']}止盈 → 结束前{CONFIG['sl_trigger_before_end_sec']}秒触发SL\n💰 单量: {CONFIG['entry_size']} shares\n━━━━━━━━━━━━━━━━━━━━",
             "info"
         )
         while True:
